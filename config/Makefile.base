@@ -196,7 +196,7 @@ DIR_CACHE := $(abspath $(TMPDIR))/go-make-$(USER)$(DIR_REAL)
 $(call cdebug,using DIR_CACHE [$(DIR_CACHE)])
 
 # Setup go-make to use desired build and config scripts.
-GOMAKE_DEP := github.com/tkrop/go-make@v0.4.29
+GOMAKE_DEP := github.com/tkrop/go-make@v0.4.30
 GOMAKE_PATH := $(GOPATH)/pkg/mod/$(GOMAKE_DEP)/config
 GOMAKE_MAKEFILE := $(realpath $(firstword $(MAKEFILE_LIST)))
 GOMAKE_CONFIG := $(patsubst %/,%,$(dir $(GOMAKE_MAKEFILE)))
@@ -487,6 +487,7 @@ CODE_QUALITY ?= base
 TEST_COUNT ?= 1
 TEST_TIMEOUT ?= 10s
 TEST_BENCHTIME ?= 1s
+GODEPS_PINNED ?=
 
 # Setup custom delivery files to be scanned for updating go versions.
 DELIVERY := $(strip $(wildcard delivery*.yaml) $(wildcard .github/workflows/*.yaml))
@@ -1728,7 +1729,7 @@ lint-markdown:: init-code $(GOBIN)/markdownlint
 	@mapfile -t FILES < <($(call find-all,.,-name "*.md")); \
 	if [ "$${#FILES[@]}" != "0" ]; then $(call emsg,info,linting [markdown]); \
 	  CMD=("markdownlint"); if [ "$(ARGS)" == "fix" ]; then CMD+=("--fix"); fi; \
-	  if command -v markdownlint &> /dev/null; then \
+	  if ! [ "$(ARGS)" == "image" ] && command -v markdownlint &> /dev/null; then \
 	    CMD+=("--config" "$(FILE_MARKDOWN)" "$${FILES[@]}"); \
 	    echo "$${CMD[@]}" >&2; "$${CMD[@]}"; \
 	  elif [ -n "$(IMAGE_CMD)" ]; then \
@@ -2467,7 +2468,7 @@ update/go.mod:: update-gomajor
 		  --expression="s#$${ARGS[0]%%@*}#$${ARGS[2]%%@*}#g" $(SOURCES); \
 	    else $(GO) get "$${ARGS[2]}"; fi; \
 	  done; \
-	else $(GO) get -t -u ./...; fi; \
+	else $(GO) get -t -u ./... $(GODEPS_PINNED); fi; \
 	$(GO) mod tidy -x -v -e -compat=$(GOVERSION) || exit 1;
 
 #@ check for major and minor updates to latest versions.
