@@ -106,22 +106,28 @@ most prominent ones
 ```Makefile
 # Setup default test timeout (default: 10s).
 TEST_TIMEOUT := 15s
-# Setup when to push images (default: pulls [never, pulls, merges])
-IMAGE_PUSH ?= never
-# Setup specific go-make version.
-GOMAKE := github.com/tkrop/go-make@latest
 # Setup the activated commit hooks (default: pre-commit commit-msg).
 GITHOOKS := pre-commit commit-msg
 # Setup code quality level (default: base).
 CODE_QUALITY := base
 
+# Setup when to push images (default: pulls [never, pulls, merges])
+IMAGE_PUSH ?= never
+
+# Setup specific go-make version.
+GOMAKE := github.com/tkrop/go-make@latest
 
 # Setup codacy integration (default: enabled [enabled, disabled]).
 CODACY := enabled
+# Setup codacy code quality level (default: same as CODE_QUALITY).
+#CODACY_QUALITY := max
 # Customizing codacy server (default: https://api.codacy.com).
-CODACY_API_BASE_URL := https://api.codacy.com
-# (default: false / true [cdp-pipeline])
+#CODACY_API_BASE_URL := https://api.codacy.com
+# Continue after codacy shows violation (default: false / true [cdp-pipeline]).
 #CODACY_CONTINUE := true
+
+# Setup pinned go dependencies (default: <empty>).
+#GODEPS_PINNED :=
 
 # Setup required targets before testing (default: <empty>).
 TEST_DEPS := run-db
@@ -521,6 +527,13 @@ update is available instead of executing it directly.
 * For `update(-make)` also `current` can be supplied as version to update the
   the config files to the version determined by the currently executed
   `Makefile`.
+
+For `update-deps` you can set `GODEPS_PINNED` in `Makefile.vars` to pass module
+versions to pin while the project dependencies are updated. For example:
+
+```makefile
+GODEPS_PINNED := github.com/example/module@v1.2.3
+```
 
 **Note:** if you are developing new versions of `go-make`, you may want to
 test the locally installed version on other local repositories. You can than
