@@ -196,7 +196,7 @@ DIR_CACHE := $(abspath $(TMPDIR))/go-make-$(USER)$(DIR_REAL)
 $(call cdebug,using DIR_CACHE [$(DIR_CACHE)])
 
 # Setup go-make to use desired build and config scripts.
-GOMAKE_DEP := github.com/tkrop/go-make@v0.4.30
+GOMAKE_DEP := github.com/tkrop/go-make@v0.4.31
 GOMAKE_PATH := $(GOPATH)/pkg/mod/$(GOMAKE_DEP)/config
 GOMAKE_MAKEFILE := $(realpath $(firstword $(MAKEFILE_LIST)))
 GOMAKE_CONFIG := $(patsubst %/,%,$(dir $(GOMAKE_MAKEFILE)))
@@ -457,6 +457,7 @@ TOOLS_GO += $(TOOL_MOCKGEN) \
 	k8s.io/code-generator/cmd/informer-gen@$(K8S_CODEGEN_VERSION) \
 	sigs.k8s.io/controller-tools/cmd/controller-gen \
 	sigs.k8s.io/kind \
+	github.com/shrydev2020/gomcdc/v2@latest \
 	github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_VERSION) \
 	github.com/zalando/zally/cli/zally \
 	github.com/zricethezav/gitleaks/v8 \
@@ -2320,7 +2321,8 @@ update-mocks = \
 	function value(arg, param, len) { \
 	  if (arg != param) { return substr(arg, len) } else { i++; return $$i; } \
 	} \
-	($$1 == "//go:generate" && $$2 ~ "^mock(gen)?$$") { \
+	($$1 == "//go:generate" && ($$2 ~ "^mock(gen)?$$" || \
+	    $$2 == "go" && $$3 == "tool" && $$4 ~ "^mock(gen)?$$")) { \
 	  package = ""; source = ""; target = ""; command = $$2; \
 	  for (i = 3; i <= NF; i++) { arg = $$i; \
 	    if (arg ~ "^" parg) { \
@@ -2468,7 +2470,16 @@ update/go.mod:: update-gomajor
 		  --expression="s#$${ARGS[0]%%@*}#$${ARGS[2]%%@*}#g" $(SOURCES); \
 	    else $(GO) get "$${ARGS[2]}"; fi; \
 	  done; \
-	else $(GO) get -t -u ./... $(GODEPS_PINNED); fi; \
+	else \
+	  PINNED=($$(go mod edit -json | jq -r ' \
+	    (.Require // [] | map({(.Path): .Version}) | add // {}) as $$req | \
+	    (.Replace // [])[] | select(.Old.Path and ($$req[.Old.Path] != null)) | ( \
+	      [.New.Version, .Old.Version, $$req[.Old.Path]] | \
+	      map(select(. and . != "")) | .[0] \
+	    ) as $$ver | "\(.Old.Path)@\($$ver)"')); \
+	 $(GO) get -t -u ./... "$${PINNED[@]}" $(GODEPS_PINNED); \
+	  if [ -f "go.work" ]; then $(GO) work sync; fi; \
+	fi; \
 	$(GO) mod tidy -x -v -e -compat=$(GOVERSION) || exit 1;
 
 #@ check for major and minor updates to latest versions.
