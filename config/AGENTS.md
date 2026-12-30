@@ -94,6 +94,8 @@ This is the ZEN of programming Go as well as other languages.
 
 * Write simple, clear, and idiomatic `go`-code.
 * Favor clarity and simplicity over cleverness.
+* Do not introduce variables to shorten an expression.
+  * Introduce variables only to avoid expensive work or side effects.
 * Use Go modules for dependency management.
 * Use interfaces for abstractions and to enable mocking.
 * Keep functions and types small and focused.
@@ -101,12 +103,17 @@ This is the ZEN of programming Go as well as other languages.
 * Prefer composition over inheritance.
 * Make best use of fluent interface design patterns.
 * Follow the principle of least surprise.
-* Follow clean-code principles:
-  * Single Responsibility.
+* Follow clean-code principles.
   * Don't repeat yourself.
-  * Don't re-invent the wheel (use standard library), e.g.:
-    * `strings.Builder` for string concatenation.
-    * `filepath.Join` for path construction
+  * Focus components on a single responsibility.
+  * Keep interfaces focused on the consumer's needs.
+  * Depend on abstractions rather than concrete details.
+  * Implementations must honor the contract of the abstraction.
+  * Allow behavior to be extended without modifying existing code.
+
+* Don't re-invent the wheel (use standard library), e.g.:
+  * `strings.Builder` for string concatenation.
+  * `filepath.Join` for path construction
 * Use `for` with `range` when applicable.
 * Return early to reduce nesting.
 * Prefer `if ... else if ... else` chains for mutually exclusive branches.

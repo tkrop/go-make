@@ -1,5 +1,5 @@
 // Package make provides the go-make command implementation.
-package make //nolint:predeclared // package name is make.
+package make
 
 import (
 	"context"

@@ -268,3 +268,7 @@ linters:
         # I do not know what I'm doing here...
         - name: banned-characters
           arguments: ["Ω", "Σ", "σ"]
+
+    wrapcheck:
+      extra-ignore-sigs:
+        - errors.Error

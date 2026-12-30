@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/tkrop/go-config/info"
+	//nolint:predeclared // package name is make.
 	"github.com/tkrop/go-make/internal/make"
 )
 

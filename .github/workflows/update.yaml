@@ -31,8 +31,11 @@ jobs:
         file_pattern: |
           .github/workflows/build.yaml
           .github/workflows/update.yaml
+          .markdownlint.yaml
+          .codacy.yaml
           config/Makefile.base
           config/Makefile
           Makefile
           go.mod
           go.sum
+          revive.toml
