@@ -1,13 +1,34 @@
 # Copilot / AI generation standards
 
-Apply these rules to all AI-assisted Go code in this repository. They override
-generic Go conventions when different.
+Apply the rules specified in this document to all code in this repository -
+in particular to all Go code. The rules in this document override existing
+and applied code style or otherwise defined conventions in particular to
+generic Go conventions when differing.
 
 
 ## General rules
 
-* Prioritize the rules in this document over existing and applied code style or
-  otherwise defined conventions.
+This is the ZEN of programming Go as well as other languages.
+
+* Beautiful is better than ugly.
+* Explicit is better than implicit.
+* Simple is better than complex.
+* Complex is better than complicated.
+* Flat is better than nested.
+* Sparse is better than dense.
+* Readability counts and documentation matters.
+* Special cases aren’t special enough to break the rules.
+  * Although practicality beats purity.
+* Errors should never pass silently.
+  * Unless explicitly silenced.
+* In the face of ambiguity, refuse the temptation to guess.
+* There should be one– and preferably only one –obvious way to do it.
+  * Although that way may not be obvious at first unless you’re Dutch.
+* Now is better than never.
+  * Although never is often better than right now.
+* If the implementation is hard to explain, it’s a bad idea.
+* If the implementation is easy to explain, it may be a good idea.
+* Namespaces are one honking great idea – let’s do more of those!
 
 
 ## Formatting
@@ -17,6 +38,7 @@ generic Go conventions when different.
   * Keep directly succeeding brackets / parentheses always on the same line.
 * Split long function calls, declarations, composite literals across lines for
   clarity.
+  * Keep closing parentheses at the end of the last line.
 * Always use "${VAR}" for environment variables when writing shell scripts.
 * Use `github.com/tkrop/go-make format` for consistent formatting:
   * Use `goimports` to manage import order automatically.
@@ -87,6 +109,10 @@ generic Go conventions when different.
     * `filepath.Join` for path construction
 * Use `for` with `range` when applicable.
 * Return early to reduce nesting.
+* Prefer `if ... else if ... else` chains for mutually exclusive branches.
+  * When possible, especially with early returns, chain conditions instead of
+    using separate `if` statements.
+  * Keep separate `if` statements only for genuinely independent conditions.
 * Make the zero value useful.
 
 
@@ -159,9 +185,9 @@ patterns:
   * Table-driven test should defining exactly one table or map of test cases for
     testing one single function or method in its entirety with simple inputs and
     expected outputs.
-  * Each test case should be a complete defined by input values and expected
-    outputs. Use existing or custom structs to bundle multiple input or output
-    values when or helpful.
+  * Each test case should be a complete definition, defined by input values
+    and expected outputs. Use existing or custom structs to bundle multiple
+    inputs values when helpful.
   * The test body should execute the case uniformly, without case-specific
     defaults or branches. Adding a scenario or changing behavior should
     normally require changes only to the case data, not the test body.
@@ -219,16 +245,20 @@ writing tests.
   * Input values are in general defined by structs (preferred) and primitives.
   * `call` (test.SetupFunc,mock.SetupFunc) — optional dynamic execution
      function.
-  * `{expect|error}[<name>]` — expectations for outcomes:
-    * All expectations must be prefixed by `expect` followed by the output
-      variable name.
-    * All error expectations must be prefixed by `error` followed by the
-      output case.
-    * If only a single outcome and a single error is defined the parameters
-      should be named `expect` and `error`.
+  * `{expect|error}[<name>]` — expectations for outputs:
+    * Define exactly one expectation test parameter field for each output of
+      the system under test, including errors.
+    * For functions returning at most one value and at most one error, `expect`
+      and `error` are the preferred test parameter field names; `expect<name>`
+      and `expectError` are valid alternatives.
+    * For a function returning only one value or only one error, use `expect`
+      or `error` respectively.
+    * On multiple error outputs, e.g. for reading and closing, the short
+      version `errorRead` and `errorClose` without the `expect` prefix is
+      preferred.
 * Ensure that parameters are unexported if possible.
-* Ensure that expectations provide the exact match and can be compared
-  by a single `assert.Equal`.
+* Ensure that each expectation provides an exact match and can be compared
+  to its corresponding output by a single `assert.Equal`.
 * Ensure that expectations cover both, validity and outcome by value.
 * If test case parameters are set to `nil`, `false`, or `0` they should be
   in general omitted instead of being explicitly set.
@@ -243,6 +273,13 @@ writing tests.
 * Names must only use lower-case letters, numbers, spaces, and hyphens.
   * Convert CamelCase type names to hyphen-separated words if necessary.
   * Prefer hyphen separated words over space separated words in test names.
+* Construct expected values explicitly from literals, structures, and
+  independent constructors. Use `github.com/tkrop/go-testing/reflect`
+  helpers to set private fields when necessary.
+  * Do not compute expectations with generic helpers that reproduce or
+    invoke the behavior under test, including standard library behavior.
+  * Setup helpers may assemble fixtures, but must not derive expected results
+    by repeating the implementation under test.
 * Create helpers functions to simplify complex test setups.
   * Mark helper functions with `t.Helper()`. if called from the test
     function.
@@ -300,9 +337,11 @@ writing tests.
     if output values are not used or constant.
   * Always test the actual instances using `assert.Equal` - especially in
     case of errors.
-  * You must never split up the expected values and errors into multiple
-    assertions, even if construction is complex - there is always a way to do
-    it using `github.com/tkrop/go-testing/reflect.NewAccessor`.
+  * Compare each output, including each error, with its own `assert.Equal`.
+    Do not combine independent outputs into one assertion.
+  * Do not split a single structured output into multiple assertions, even if
+    constructing its expectation is complex. Use
+    `github.com/tkrop/go-testing/reflect.NewAccessor` when necessary.
   * Prefer exact matches in assertions above partial or type validation.
 * Use `assert.AnError` for generic error scenarios.
 * Do never comments on assertions; testify is providing meaningful context

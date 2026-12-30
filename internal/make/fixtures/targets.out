@@ -172,6 +172,7 @@ install-gocyclo
 install-gojq
 install-golangci-lint
 install-gomajor
+install-gomcdc
 install-gosec
 install-govulncheck
 install-grype
@@ -252,6 +253,7 @@ uninstall-gocyclo
 uninstall-gojq
 uninstall-golangci-lint
 uninstall-gomajor
+uninstall-gomcdc
 uninstall-gosec
 uninstall-govulncheck
 uninstall-grype
@@ -284,6 +286,7 @@ update-gocyclo
 update-gojq
 update-golangci-lint
 update-gomajor
+update-gomcdc
 update-gosec
 update-govulncheck
 update-grype

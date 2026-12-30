@@ -1,0 +1,38 @@
+name: Go Update
+permissions:
+  contents: write
+on:
+  schedule:
+    - cron: '0 10 * * 1'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v5
+
+    - name: Set up Go
+      uses: actions/setup-go@v6
+      with:
+        go-version-file: go.mod
+
+    - name: Update dependencies
+      run: make --file=config/Makefile.base --trace update;
+
+    - name: Test and lint
+      run: make --file=config/Makefile.base --trace clean test lint;
+
+    - name: Commit and push changes
+      uses: stefanzweifel/git-auto-commit-action@v4
+      with:
+        commit_message: "chore: update dependencies"
+        branch: update-deps
+        file_pattern: |
+          .github/workflows/build.yaml
+          .github/workflows/update.yaml
+          config/Makefile.base
+          config/Makefile
+          Makefile
+          go.mod
+          go.sum
